@@ -8,63 +8,56 @@ using namespace std;
 int main(){
     ios_base::sync_with_stdio(false);
     cin.tie(NULL);
-    Grafo teste(8, "GrafoTeste", false, true, true);
 
-    teste.adicionar_aresta(1, 2, 2);
-    teste.adicionar_aresta(1, 3, 5);
-    teste.adicionar_aresta(2, 4, 1);
-    teste.adicionar_aresta(3, 4, 3);
-    teste.adicionar_aresta(4, 5, 2);
-    teste.adicionar_aresta(5, 6, 4);
-    teste.adicionar_aresta(6, 7, 1);
-    teste.adicionar_aresta(7, 8, 3);
-    teste.adicionar_aresta(8, 2, 2);
-    teste.adicionar_aresta(1, 8, 6);
+    int n = 8;
+    int m = 12;
+
+    Grafo teste(n, "GrafoAleatorio");
+    
+    srand(time(NULL)); 
+    teste.gerar_grafo_aleatorio(n, m);
+
+    cout << "Grafo gerado com " << n << " vertices e " << m << " arestas." << endl;
 
     vector<int> vertices_impares = teste.get_vertices_impares();
 
-    bool primeiro = true;
-    for(auto it : vertices_impares) {
-        if(!primeiro) cout << " ";
-        cout << it;
-        primeiro = false;
-    }
-    cout << endl;
+    if(vertices_impares.empty()){
+        cout << "O grafo ja eh Euleriano." << endl;
+    }else{
+        vector<int> dist(teste.get_n_vertices()+1);
+        vector<int> pai(teste.get_n_vertices()+1);
 
-    vector<int> dist(teste.get_n_vertices()+1);
-    vector<int> pai(teste.get_n_vertices()+1);
+        vector<pair<int, pair<int, int>>> arestas_virtuais;
 
-    vector<pair<int, pair<int, int>>> arestas_virtuais;
-
-    for(auto it:vertices_impares){
-        teste.dijkstra(it, dist, pai);
-        for(auto itt:vertices_impares){
-            if(it<itt){
-                arestas_virtuais.push_back({dist[itt], {it, itt}});
+        for(auto it:vertices_impares){
+            teste.dijkstra(it, dist, pai);
+            for(auto itt:vertices_impares){
+                if(it<itt){
+                    arestas_virtuais.push_back({dist[itt], {it, itt}});
+                }
             }
         }
-    }
 
-    sort(arestas_virtuais.begin(), arestas_virtuais.end());
+        sort(arestas_virtuais.begin(), arestas_virtuais.end());
 
-    vector<bool> pareados(teste.get_n_vertices()+1, false);
+        vector<bool> pareados(teste.get_n_vertices()+1, false);
 
-    for(auto it:arestas_virtuais){
-        if(pareados[it.second.first] == false && pareados[it.second.second] == false){
-            pareados[it.second.first] = true;
-            pareados[it.second.second] = true;
+        for(auto it:arestas_virtuais){
+            if(pareados[it.second.first] == false && pareados[it.second.second] == false){
+                pareados[it.second.first] = true;
+                pareados[it.second.second] = true;
 
-            cout<<"Formou par: "<<it.second.first<<" e "<<it.second.second<<" com custo "<<it.first<<endl;
+                cout<<"Formou par: "<<it.second.first<<" e "<<it.second.second<<" com custo "<<it.first<<endl;
 
-            teste.dijkstra(it.second.first, dist, pai);
+                teste.dijkstra(it.second.first, dist, pai);
 
-            int atual=it.second.second;
-            while(atual!=it.second.first){
-                int anterior=pai[atual];
-                int peso_real = teste.get_peso(anterior, atual);
-                teste.adicionar_aresta(anterior, atual, peso_real);
-
-                atual=anterior;
+                int atual=it.second.second;
+                while(atual!=it.second.first){
+                    int anterior=pai[atual];
+                    int peso_real = teste.get_peso(anterior, atual);
+                    teste.adicionar_aresta(anterior, atual, peso_real);
+                    atual=anterior;
+                }
             }
         }
     }
