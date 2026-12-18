@@ -9,17 +9,32 @@ using namespace std;
 
 #define endl '\n'
 
+// Maior n testado nas heurísticas (sobrescreva com -DN_MAX=... para testes rápidos)
+#ifndef N_MAX
+#define N_MAX 100000
+#endif
+
+// Saída na pasta lida por generate_graphs/main.py; o executável roda a partir da raiz do repositório (make run)
+#ifndef DATA_DIR
+#define DATA_DIR "datas/"
+#endif
+
 int main() {
     srand(time(NULL));
 
-    ofstream json_greedy("../results/Greedy Results.json");
-    ofstream json_nn("../results/Nearest_Neighbor Results.json");
-    ofstream json_enum("../results/Enumeration Results.json");
+    ofstream json_greedy(DATA_DIR "greedy.json");
+    ofstream json_nn(DATA_DIR "nn.json");
+    ofstream json_enum(DATA_DIR "enumeration.json");
+
+    if (!json_greedy || !json_nn || !json_enum) {
+        cerr << "Erro: nao foi possivel abrir os arquivos em " DATA_DIR " (rode a partir da raiz do repositorio)" << endl;
+        return 1;
+    }
 
     json_greedy << "[\n"; json_nn << "[\n";
     bool primeiro_registro = true;
 
-    for (int n = 25; n <= 1e5; n+=25) {
+    for (int n = 25; n <= N_MAX; n+=25) {
         vector<double> tempos_greedy(10), tempos_nn(10);
         vector<int> custos_greedy(10), custos_nn(10);
 

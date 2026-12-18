@@ -27,11 +27,19 @@ O problema do carteiro chinês pede o menor passeio fechado que percorre todas a
 
 ```bash
 make            # compila src/*.cpp (g++ -O3 -std=c++17)
-make run        # roda os experimentos e grava os JSON
+make run        # roda os experimentos e grava os JSON em datas/
 pip install -r requirements.txt
-make plot       # gera os gráficos a partir de datas/
+make plot       # gera os gráficos em graphs/ a partir de datas/
 make pipeline   # run + plot
 ```
+
+Rode a partir da raiz do repositório. A execução completa vai até $n = 100\,000$ e é demorada. Para um teste rápido, limite o tamanho máximo:
+
+```bash
+g++ -O3 -std=c++17 -DN_MAX=500 src/*.cpp -o carteiro_chines && ./carteiro_chines
+```
+
+`make run` sobrescreve os JSON de `datas/`. As pastas `graphs/title/` e `graphs/not_title/` guardam as versões dos gráficos usadas no relatório.
 
 ## Estrutura
 
